@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 
 import dados from "./src/data/dados.js";
-const { bruxos } = dados;
+const { bruxos, varinhas, pocoes, animais } = dados;
 
 const app = express();
 app.use(express.json());
@@ -16,23 +16,19 @@ app.get("/", (req, res) => {
 });
 
 app.get("/bruxos", (req, res) => {
-    const { casa, ano, especialidade, nome } = req.query;
+    const { casa, nome, ano} = req.query;
     let resultado = bruxos;
 
     if (casa) {
         resultado = resultado.filter((b) => b.casa.toLowerCase().includes(casa.toLowerCase()));
     }
 
+     if (nome) {
+        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
+    }
+
     if (ano) {
         resultado = resultado.filter((b) => b.ano == ano);
-    }
-
-    if (especialidade) {
-        resultado = resultado.filter((b) => b.especialidade.toLowerCase().includes(especialidade.toLowerCase()));
-    }
-
-    if (nome) {
-        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
     }
 
     res.status(200).json({
@@ -40,6 +36,43 @@ app.get("/bruxos", (req, res) => {
         data: resultado,
     });
 });
+
+app.get("/varinhas", (req, res) => {
+    const {material, nucleo} = req.query;
+    let resultado = varinhas;
+
+    if (material) {
+        resultado = resultado.filter((b) => b.material.toLowerCase().includes(material.toLowerCase()));
+    }
+
+     if (nucleo) {
+        resultado = resultado.filter((b) => b.nucleo.toLowerCase().includes(nucleo.toLowerCase()));
+    }
+
+    res.status(200).json({
+        total: resultado.length,
+        data: resultado,
+    });
+});
+
+app.get("/pocoes", (req, res) => {
+    const {nome, efeito} = req.query;
+    let resultado = pocoes;
+
+    if (nome) {
+        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
+    }
+
+     if (efeito) {
+        resultado = resultado.filter((b) => b.efeito.toLowerCase().includes(efeito.toLowerCase()));
+    }
+
+    res.status(200).json({
+        total: resultado.length,
+        data: resultado,
+    });
+});
+
 
 //Verbo: POST
 app.post("/bruxos", (req, res) => {
@@ -72,6 +105,24 @@ app.post("/bruxos", (req, res) => {
         data: novoBruxo,
     });
 })
+
+app.get("/animais", (req, res) => {
+    const {tipo, nome} = req.query;
+    let resultado = animais;
+
+     if (tipo) {
+        resultado = resultado.filter((b) => b.tipo.toLowerCase().includes(tipo.toLowerCase()));
+    }
+
+    if (nome) {
+        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
+    }
+
+    res.status(200).json({
+        total: resultado.length,
+        data: resultado,
+    });
+});
 
 app.listen(serverPort, () => {
     console.log(`🚀 Servidor rodando em http://localhost:${serverPort} 🚀`);
