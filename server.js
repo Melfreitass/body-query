@@ -73,6 +73,23 @@ app.get("/pocoes", (req, res) => {
     });
 });
 
+app.get("/animais", (req, res) => {
+    const {tipo, nome} = req.query;
+    let resultado = animais;
+
+     if (tipo) {
+        resultado = resultado.filter((b) => b.tipo.toLowerCase().includes(tipo.toLowerCase()));
+    }
+
+    if (nome) {
+        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
+    }
+
+    res.status(200).json({
+        total: resultado.length,
+        data: resultado,
+    });
+});
 
 //Verbo: POST
 app.post("/bruxos", (req, res) => {
@@ -106,23 +123,32 @@ app.post("/bruxos", (req, res) => {
     });
 })
 
-app.get("/animais", (req, res) => {
-    const {tipo, nome} = req.query;
-    let resultado = animais;
+app.post("/varinhas", (req, res) => {
+    const {material, nucleo, comprimento} = req.body;
 
-     if (tipo) {
-        resultado = resultado.filter((b) => b.tipo.toLowerCase().includes(tipo.toLowerCase()));
+    if(!material || !nucleo || !comprimento) {
+        return res.status(400).json({
+            success: false,
+            message: "Material, núcleo e comprimento são obrigatórios para uma varinha!"
+        });
     }
 
-    if (nome) {
-        resultado = resultado.filter((b) => b.nome.toLowerCase().includes(nome.toLowerCase()));
+    const novaVarinha = {
+        id : varinhas.length + 1,
+        material,
+        nucleo,
+        comprimento
     }
 
-    res.status(200).json({
-        total: resultado.length,
-        data: resultado,
+    varinhas.push(novaVarinha);
+
+    res.status(201).json({
+        seccess: true,
+        message: "Nova varinha adicionada a Hogwarts!",
+        data: novaVarinha,
     });
-});
+})
+
 
 app.listen(serverPort, () => {
     console.log(`🚀 Servidor rodando em http://localhost:${serverPort} 🚀`);
